@@ -10,7 +10,7 @@ permissions:
 jobs:
   diagnose:
     name: Diagnose signing 403
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 15
     environment: publish
     steps:
@@ -196,3 +196,4 @@ jobs:
           echo "cosesigntool_exit=${code}"
           ls -la "$RUNNER_TEMP/out.cose" 2>/dev/null || true
           exit "$code"
+
