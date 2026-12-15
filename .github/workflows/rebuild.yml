@@ -22,7 +22,7 @@ env:
 jobs:
   rebuild:
     name: Compare a full rebuild and publish drift
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: publish
     steps:
