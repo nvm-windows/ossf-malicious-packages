@@ -181,19 +181,5 @@ jobs:
           cp -a "$(dirname "$found")/." "$COSESIGNTOOL_TOOLS_DIR/"
           chmod +x "$COSESIGNTOOL_TOOLS_DIR/CoseSignTool"
           printf 'diagnose-signing-403' > "$RUNNER_TEMP/payload.bin"
-          set +e
-          "$COSESIGNTOOL_TOOLS_DIR/CoseSignTool" sign \
-            --payload "$RUNNER_TEMP/payload.bin" \
-            --SignatureFile "$RUNNER_TEMP/out.cose" \
-            --ep \
-            --scitt false \
-            --cp azure-artifact-signing \
-            --aas-endpoint "${ARTIFACT_SIGNING_ENDPOINT%/}" \
-            --aas-account-name "$ARTIFACT_SIGNING_ACCOUNT" \
-            --aas-cert-profile-name "$ARTIFACT_SIGNING_CERTIFICATE_PROFILE"
-          code=$?
-          set -e
-          echo "cosesigntool_exit=${code}"
-          ls -la "$RUNNER_TEMP/out.cose" 2>/dev/null || true
-          exit "$code"
-
+          bash scripts/sign-head.sh "$RUNNER_TEMP/payload.bin" "$RUNNER_TEMP/out.cose"
+          ls -la "$RUNNER_TEMP/out.cose"
