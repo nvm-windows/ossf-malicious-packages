@@ -1,0 +1,198 @@
+name: Diagnose Artifact Signing
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  diagnose:
+    name: Diagnose signing 403
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: publish
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Azure login
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Dump identity and secret fingerprints
+        env:
+          ARTIFACT_SIGNING_ENDPOINT: ${{ secrets.ARTIFACT_SIGNING_ENDPOINT }}
+          ARTIFACT_SIGNING_ACCOUNT: ${{ secrets.ARTIFACT_SIGNING_ACCOUNT }}
+          ARTIFACT_SIGNING_CERTIFICATE_PROFILE: ${{ secrets.ARTIFACT_SIGNING_CERTIFICATE_PROFILE }}
+          EXPECTED_CLIENT_ID: 427695a7-7c79-4925-a852-c84025a1e27a
+        run: |
+          set -euo pipefail
+          python <<'PY'
+          import hashlib, os, urllib.parse
+          expected = {
+            "ARTIFACT_SIGNING_ACCOUNT": ["authorsoftware"],
+            "ARTIFACT_SIGNING_CERTIFICATE_PROFILE": ["AuthorSoftware"],
+            "ARTIFACT_SIGNING_ENDPOINT": [
+              "https://eus.codesigning.azure.net",
+              "https://eus.codesigning.azure.net/",
+            ],
+          }
+          for key, opts in expected.items():
+            raw = os.environ.get(key, "")
+            digest = hashlib.sha256(raw.encode()).hexdigest()[:16]
+            match = any(raw == o for o in opts)
+            print(f"{key}: len={len(raw)} sha16={digest} exact_match={match}")
+            if key.endswith("ENDPOINT"):
+              parsed = urllib.parse.urlparse(raw)
+              print(f"  endpoint_netloc={parsed.netloc!r} scheme={parsed.scheme!r} path={parsed.path!r}")
+            print(f"  trailing_ws={raw != raw.strip()} has_cr={chr(13) in raw}")
+          client = os.environ.get("AZURE_CLIENT_ID", "")
+          print(f"AZURE_CLIENT_ID_matches_nvm_for_windows={client == os.environ['EXPECTED_CLIENT_ID']}")
+          print(f"AZURE_TENANT_ID_set={bool(os.environ.get('AZURE_TENANT_ID'))}")
+          print(f"AZURE_FEDERATED_TOKEN_FILE={os.environ.get('AZURE_FEDERATED_TOKEN_FILE')}")
+          PY
+          echo "--- az account show ---"
+          az account show -o json
+          echo "--- signed-in principal ---"
+          az account show --query user -o json
+
+      - name: List Artifact Signing resources and RBAC
+        env:
+          ARTIFACT_SIGNING_ACCOUNT: ${{ secrets.ARTIFACT_SIGNING_ACCOUNT }}
+          EXPECTED_CLIENT_ID: 427695a7-7c79-4925-a852-c84025a1e27a
+        run: |
+          set -euo pipefail
+          echo "--- codeSigningAccounts ---"
+          az resource list --resource-type Microsoft.CodeSigning/codeSigningAccounts -o json
+          ACCOUNT_ID="$(az resource list --resource-type Microsoft.CodeSigning/codeSigningAccounts --query "[?name=='${ARTIFACT_SIGNING_ACCOUNT}'].id | [0]" -o tsv)"
+          echo "ACCOUNT_ID=${ACCOUNT_ID}"
+          if [[ -z "${ACCOUNT_ID}" || "${ACCOUNT_ID}" == "null" ]]; then
+            echo "Account name from secret not found among CodeSigning accounts"
+            az resource list --resource-type Microsoft.CodeSigning/codeSigningAccounts -o table
+            exit 1
+          fi
+          echo "--- account show ---"
+          az resource show --ids "$ACCOUNT_ID" -o json
+          echo "--- certificate profiles ---"
+          az rest --method get --url "${ACCOUNT_ID}/certificateProfiles?api-version=2024-09-30-preview" -o json \
+            || az rest --method get --url "${ACCOUNT_ID}/certificateProfiles?api-version=2023-06-15-preview" -o json \
+            || true
+          echo "--- role assignments on account ---"
+          az role assignment list --scope "$ACCOUNT_ID" -o json
+          echo "--- role assignments for expected client appId ---"
+          az role assignment list --assignee "$EXPECTED_CLIENT_ID" --all -o json || true
+          SP_OID="$(az ad sp show --id "$EXPECTED_CLIENT_ID" --query id -o tsv 2>/dev/null || true)"
+          echo "SP_OBJECT_ID=${SP_OID}"
+          if [[ -n "${SP_OID}" ]]; then
+            az role assignment list --assignee "$SP_OID" --all -o json || true
+          fi
+
+      - name: Acquire codesigning token and probe sign API
+        env:
+          ARTIFACT_SIGNING_ENDPOINT: ${{ secrets.ARTIFACT_SIGNING_ENDPOINT }}
+          ARTIFACT_SIGNING_ACCOUNT: ${{ secrets.ARTIFACT_SIGNING_ACCOUNT }}
+          ARTIFACT_SIGNING_CERTIFICATE_PROFILE: ${{ secrets.ARTIFACT_SIGNING_CERTIFICATE_PROFILE }}
+        run: |
+          set -euo pipefail
+          ENDPOINT="${ARTIFACT_SIGNING_ENDPOINT%/}"
+          echo "--- token audiences ---"
+          for scope in \
+            "https://codesigning.azure.net/.default" \
+            "https://management.azure.com/.default"
+          do
+            echo "scope=${scope}"
+            if TOKEN="$(az account get-access-token --resource "${scope%/.default}" --query accessToken -o tsv 2>/tmp/tok.err)"; then
+              echo "  ok len=${#TOKEN}"
+              python - "$TOKEN" <<'PY'
+          import sys, json, base64
+          tok=sys.argv[1].split('.')[1]
+          tok += '=' * (-len(tok) % 4)
+          payload=json.loads(base64.urlsafe_b64decode(tok.encode()))
+          keep={k:payload.get(k) for k in ('aud','appid','azp','oid','tid','roles','scp','iss')}
+          print('  claims', json.dumps(keep, sort_keys=True))
+          PY
+            else
+              echo "  FAIL"
+              cat /tmp/tok.err || true
+            fi
+          done
+
+          TOKEN="$(az account get-access-token --resource https://codesigning.azure.net --query accessToken -o tsv)"
+          echo "--- GET account via signing API ---"
+          curl -sS -D /tmp/hdrs.txt -o /tmp/body.txt \
+            -H "Authorization: Bearer ${TOKEN}" \
+            "${ENDPOINT}/codesigningaccounts/${ARTIFACT_SIGNING_ACCOUNT}?api-version=2022-06-15-preview" || true
+          echo "headers:"; cat /tmp/hdrs.txt || true
+          echo "body:"; head -c 2000 /tmp/body.txt; echo
+
+          echo "--- GET certificate profile via signing API ---"
+          curl -sS -D /tmp/hdrs2.txt -o /tmp/body2.txt \
+            -H "Authorization: Bearer ${TOKEN}" \
+            "${ENDPOINT}/codesigningaccounts/${ARTIFACT_SIGNING_ACCOUNT}/certificateprofiles/${ARTIFACT_SIGNING_CERTIFICATE_PROFILE}?api-version=2022-06-15-preview" || true
+          echo "headers:"; cat /tmp/hdrs2.txt || true
+          echo "body:"; head -c 2000 /tmp/body2.txt; echo
+
+          echo "--- POST sign (digest probe) ---"
+          python <<'PY'
+          import os, json, base64, hashlib, urllib.request, urllib.error, subprocess
+          endpoint=os.environ["ARTIFACT_SIGNING_ENDPOINT"].rstrip("/")
+          account=os.environ["ARTIFACT_SIGNING_ACCOUNT"]
+          profile=os.environ["ARTIFACT_SIGNING_CERTIFICATE_PROFILE"]
+          token=subprocess.check_output(
+            ["az","account","get-access-token","--resource","https://codesigning.azure.net","--query","accessToken","-o","tsv"],
+            text=True,
+          ).strip()
+          digest=base64.b64encode(hashlib.sha256(b"diagnose-signing-403").digest()).decode()
+          req_body=json.dumps({"signatureAlgorithm":"RS256","digest":digest}).encode()
+          url=f"{endpoint}/codesigningaccounts/{account}/certificateprofiles/{profile}:sign?api-version=2022-06-15-preview"
+          req=urllib.request.Request(url, data=req_body, method="POST", headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+          })
+          try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+              print("sign_status", resp.status)
+              print(resp.read()[:500])
+          except urllib.error.HTTPError as e:
+            print("sign_status", e.code)
+            print("sign_headers", dict(e.headers))
+            print("sign_body", e.read()[:2000])
+          PY
+
+      - name: Install CoseSignTool and sign like publish
+        env:
+          COSESIGNTOOL_VERSION: v1.7.6-pre2
+          COSESIGNTOOL_TOOLS_DIR: ${{ github.workspace }}/.tools/cosesigntool
+          ARTIFACT_SIGNING_ENDPOINT: ${{ secrets.ARTIFACT_SIGNING_ENDPOINT }}
+          ARTIFACT_SIGNING_ACCOUNT: ${{ secrets.ARTIFACT_SIGNING_ACCOUNT }}
+          ARTIFACT_SIGNING_CERTIFICATE_PROFILE: ${{ secrets.ARTIFACT_SIGNING_CERTIFICATE_PROFILE }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$COSESIGNTOOL_TOOLS_DIR"
+          zip="$RUNNER_TEMP/CoseSignTool.zip"
+          curl -fsSL -o "$zip" "https://github.com/microsoft/CoseSignTool/releases/download/${COSESIGNTOOL_VERSION}/CoseSignTool-Linux-release.zip"
+          unzip -q "$zip" -d "$RUNNER_TEMP/cosesigntool"
+          found="$(find "$RUNNER_TEMP/cosesigntool" -type f -name CoseSignTool | head -n 1)"
+          cp -a "$(dirname "$found")/." "$COSESIGNTOOL_TOOLS_DIR/"
+          chmod +x "$COSESIGNTOOL_TOOLS_DIR/CoseSignTool"
+          printf 'diagnose-signing-403' > "$RUNNER_TEMP/payload.bin"
+          set +e
+          "$COSESIGNTOOL_TOOLS_DIR/CoseSignTool" sign \
+            --payload "$RUNNER_TEMP/payload.bin" \
+            --SignatureFile "$RUNNER_TEMP/out.cose" \
+            --ep \
+            --scitt false \
+            --cp azure-artifact-signing \
+            --aas-endpoint "${ARTIFACT_SIGNING_ENDPOINT%/}" \
+            --aas-account-name "$ARTIFACT_SIGNING_ACCOUNT" \
+            --aas-cert-profile-name "$ARTIFACT_SIGNING_CERTIFICATE_PROFILE"
+          code=$?
+          set -e
+          echo "cosesigntool_exit=${code}"
+          ls -la "$RUNNER_TEMP/out.cose" 2>/dev/null || true
+          exit "$code"
