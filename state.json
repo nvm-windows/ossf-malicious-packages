@@ -1,14 +1,14 @@
 {
   "format": 1,
-  "seq": 111,
-  "upstream_sha": "007d6d22b8be564017e3639f5602989a6bdcd887",
-  "upstream_commit_time": "2026-12-15T20:23:11Z",
-  "state_hash": "6046f84d4f85126507920bc5b81d76bb348d794925bc795d6993d23726211b47",
+  "seq": 112,
+  "upstream_sha": "5e21ac43f29062318a18f8251d757a678ed7b8d8",
+  "upstream_commit_time": "2026-12-16T00:51:58Z",
+  "state_hash": "3035f59a4edbeb335057e0f1bb7c7427d1573e73ba5eea03ef77954392aa89c3",
   "snapshot_seq": 99,
   "snapshot_sha256": "d2bb57ee0eb68f7695c468a57a646a7cdb2314f07280ea097957c71ce368b49d",
   "snapshot_size": 1707401,
-  "published": 1797367208,
-  "entry_count": 225769,
+  "published": 1797383812,
+  "entry_count": 225775,
   "deltas": [
     [
       100,
@@ -69,6 +69,11 @@
       111,
       "7d37a270770352a2bc04e9b0eee1bab6f93ce09fe9da6fa0596afe85ff03c735",
       17595
+    ],
+    [
+      112,
+      "c867f2114841978adc788c6047a5fe1f1c250e14ea04606fafe59bbc3673825c",
+      416
     ]
   ]
 }
