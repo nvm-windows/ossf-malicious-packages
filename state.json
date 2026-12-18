@@ -1,8 +1,8 @@
 {
   "format": 1,
   "seq": 123,
-  "upstream_sha": "f54539ce15236b2d701511adf6952451cc0f5e32",
-  "upstream_commit_time": "2026-12-18T17:20:15Z",
+  "upstream_sha": "822479a3717fd190179a4c217ba3e3d5fb29ca3c",
+  "upstream_commit_time": "2026-12-18T21:12:28Z",
   "state_hash": "6b6b0b14f3e09d90f0c956873419005328279675031e755cad68a29e69ad1e91",
   "snapshot_seq": 115,
   "snapshot_sha256": "e7d747a91ba52bc3f4d3059abbe07a68355f68c7dfa9050bb91483882a1ff6e4",
