@@ -1,129 +1,13 @@
 {
   "format": 1,
-  "seq": 149,
-  "upstream_sha": "b3d894c1c9845800ded83bab71594de23a7cc737",
-  "upstream_commit_time": "2026-12-24T21:39:51Z",
-  "state_hash": "bd4ffd90588ee5978bd9161a8f526768fda8f497e027062765e34734774de4f8",
-  "snapshot_seq": 126,
-  "snapshot_sha256": "631a62076220c5de3e44f18058883454ec3a8c1b77b6b15973409d7194cee9b6",
-  "snapshot_size": 1730026,
-  "published": 1798154999,
-  "entry_count": 226074,
-  "deltas": [
-    [
-      127,
-      "75ac711dabe687e84b3927e838326950abb9806481bbcef82c31933f7c7d2ed2",
-      103
-    ],
-    [
-      128,
-      "8b244faae8a56ef1dcf7553c4e7618a2aa9924d8ab0d0a08524bb64a0decff4a",
-      105
-    ],
-    [
-      129,
-      "6ae1658b5b4beaa26b032969c781085c9dc44a1d805ed7192ae9ba6946de208a",
-      330
-    ],
-    [
-      130,
-      "127e6e729cd41ee552df0a5c302a5584f54a83b5fa876d0b23d4247de760ed53",
-      119
-    ],
-    [
-      131,
-      "50b294eb69be475371e1bcc2af6d0e8da570f731cd3955923801d193963e9eb8",
-      149
-    ],
-    [
-      132,
-      "eccf75b8930a2447c81eccf1cae98d78f18211eb5e55f56cf6a6a957843af16a",
-      363
-    ],
-    [
-      133,
-      "ba3e03ac5497334110b0a18d014f46216f3305b7d2bd08b9627073749a97f803",
-      309
-    ],
-    [
-      134,
-      "7e4cdd1e2a9f703d81f5445f8d77b24b293a4c7aed44fb04474c40d8642d9308",
-      254
-    ],
-    [
-      135,
-      "80bc55735ff3e94eddac5ecd314050d8d83790427fc8469c26a3f628ca808a96",
-      132
-    ],
-    [
-      136,
-      "b7ace570625fe577e7b59a6c02a19f091ba9816e242eae4bae8b0c76cd91bacf",
-      634
-    ],
-    [
-      137,
-      "a3316a6508d1de9aed1efcc00ff6511d2213f974e2d830580031a25204749ffe",
-      263
-    ],
-    [
-      138,
-      "11d4c7555916a80cb6240b554371432476a464ee1619c331f1535433e3d5efd5",
-      369
-    ],
-    [
-      139,
-      "508a90a66a8bce241c2d656bb50de8c8c80490da5d841080ed42429c3f8c0f44",
-      161
-    ],
-    [
-      140,
-      "83e5159fc3f6c5f236c8dc2add7a6e2bfa209b36705bc35a9623ffec2bf345cb",
-      195
-    ],
-    [
-      141,
-      "946600c7ece3f8918e609b5b4600b0eb86818513905d0181721d80e89e801dfb",
-      335
-    ],
-    [
-      142,
-      "38bc2fb65e61d761800a019467138671ab3d4633dd11080473ceb9d8d436c9eb",
-      287
-    ],
-    [
-      143,
-      "aa5932f4ee39b0f02fd762e8afd59ee3228d64000e3923ce6684aefc7708ae0b",
-      121
-    ],
-    [
-      144,
-      "4cdd43eb2c3b35b15ad2af7a0b93cd333017c3760575e53898af7b3e1188cee0",
-      150
-    ],
-    [
-      145,
-      "b41895ae27fde1a122e716036e4c37c7a1e52a9b33251e8f9574870da8d32585",
-      295
-    ],
-    [
-      146,
-      "047c8697f3a07ffe708dd952ed31dfefa7856a5b0577fbf20e0fae07e454617c",
-      119
-    ],
-    [
-      147,
-      "b7fc31a54de36e23f3304cc77e85b97aaf2215e6a311c6fc4614cad474c98399",
-      107
-    ],
-    [
-      148,
-      "f676947b9457f2173d14acaff88db2390fb9d876aefe02b01d07f4e0e5cfd917",
-      313
-    ],
-    [
-      149,
-      "c4e104e835f8e00f42523a62409906f8730ff5a5b13696e9976215dde5f8e0aa",
-      276
-    ]
-  ]
+  "seq": 150,
+  "upstream_sha": "faa6fa7d4e08e7331c7fcc74fb3be5cc685307a1",
+  "upstream_commit_time": "2026-12-25T04:16:50Z",
+  "state_hash": "0bf84f62c51b1c660a2d34f9eac3e0fae8e9fe72924327eb0475115de2f43ae8",
+  "snapshot_seq": 150,
+  "snapshot_sha256": "3bae1427330e1cebd4e5ec41366a0faefb4d832d284e5e21825e982bcf362238",
+  "snapshot_size": 1731577,
+  "published": 1798178733,
+  "entry_count": 226076,
+  "deltas": []
 }
