@@ -1,84 +1,13 @@
 {
   "format": 1,
-  "seq": 173,
-  "upstream_sha": "da3cf06d8c96dab4d0c21f1b44aad161e77d0074",
-  "upstream_commit_time": "2026-12-31T18:15:42Z",
-  "state_hash": "509a3af7cafb26f1a28f4ae0ecf385192536691a1084de730d86597688dcdbad",
-  "snapshot_seq": 159,
-  "snapshot_sha256": "e6c632acdd5cf564d9e2df10ab39495b62a17bbd7bc1672aed15320932b09ed6",
-  "snapshot_size": 1731762,
-  "published": 1798723855,
+  "seq": 174,
+  "upstream_sha": "4885e3a4ed994ed6e2b87aa988146b928bb28b8d",
+  "upstream_commit_time": "2027-01-01T00:39:26Z",
+  "state_hash": "e663803487de0e9cd8ed7f9537cd6d38f6244e6328ae4929c29ad1f5068080ed",
+  "snapshot_seq": 174,
+  "snapshot_sha256": "a84b0db8be8ed4d5f50870681f28c9c6fb566239b4ecd20d53cff8d204a9d488",
+  "snapshot_size": 1732475,
+  "published": 1798764044,
   "entry_count": 226211,
-  "deltas": [
-    [
-      160,
-      "791fa46181d12911fb4e12fd1b3f13cedc93a75d0c855186af26bab9d20a6f1e",
-      94
-    ],
-    [
-      161,
-      "e8efd1a096d93cc667a5e47c5ce858666d15713bf53e33f93044dae5b0ffbb5c",
-      237
-    ],
-    [
-      162,
-      "ae14968a8f89ebcf2f42abe04a92350b2adc033d7f38b8719ea72f80d1bf1c08",
-      558
-    ],
-    [
-      163,
-      "33e1ba20aba163a2922f3400af6afaf7fd1e03f6d80773f0e96452bfb8f2d996",
-      624
-    ],
-    [
-      164,
-      "79e9a67b904342c56656b20e86e01f054699698d0074aba429f4bbd13f4afdf6",
-      103
-    ],
-    [
-      165,
-      "956fd91ba1913c141d88501e1b80bd083e42615596a7f84aaf1b71b072793485",
-      80
-    ],
-    [
-      166,
-      "8295b035f6fe3fd7009276cf1639b046b54d8830ed964c822a41081e3bb8fd1d",
-      445
-    ],
-    [
-      167,
-      "a8ac3ef5fb1e9d0a519955e56e5ad136c0a6c63f63987e289af5f2682553323c",
-      614
-    ],
-    [
-      168,
-      "2ce6c2d0a28412de24edd9b10f7dee2ed0cd348d1b281fa3e9995567b6dc7197",
-      146
-    ],
-    [
-      169,
-      "cee2ff98931edff6b42f7f764e94bb7c71c02d242d0627cb2eb3c608c93fc042",
-      120
-    ],
-    [
-      170,
-      "49dfeab101b315fc722d05649386818d01100a6b0818ad02bd3f1258496e4fab",
-      252
-    ],
-    [
-      171,
-      "8301f43aafc2c9cd446dbb9081477ef5ff4563c3cd9ea2f838c5c17b3430abb7",
-      134
-    ],
-    [
-      172,
-      "d8ce84cf109bc423c70e74d1cc5ff6059237e7ae2bce5b03c8f637f4f06e5047",
-      192
-    ],
-    [
-      173,
-      "0f687a7b632e7f35d8d4086e890756a406e07144aefd06a8e6bf961c211ccbaf",
-      107
-    ]
-  ]
+  "deltas": []
 }
